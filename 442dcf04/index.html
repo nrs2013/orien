@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>ORIENTATION SHEET</title>
+<style>html,body{margin:0;height:100%;background:#000;color:#8e909a;font:14px/1.7 "Hiragino Sans",sans-serif}body{display:grid;place-items:center;text-align:center;padding:0 24px;box-sizing:border-box}</style>
+</head><body><p id="m">読み込み中…</p>
+<script>
+(async function () {
+  var m = document.getElementById('m'), key = location.hash.slice(1).split('.')[0];
+  if (!key) { m.textContent = 'リンクが途中で切れています。LINEで届いたリンクを、そのまま開いてください。'; return; }
+  var b64 = function (s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
+  try {
+    var k = await crypto.subtle.importKey('raw', b64(key), 'AES-GCM', false, ['decrypt']);
+    var dec = async function (u) { var r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); var a = new Uint8Array(await r.arrayBuffer()); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: a.slice(0, 12) }, k, a.slice(12)); };
+    var html = new TextDecoder().decode(await dec('d.bin'));
+    window.__dec = dec; window.__key = key;
+    document.open(); document.write(html); document.close();
+  } catch (e) { m.textContent = '開けませんでした。リンクが途中で切れているか、古いリンクです。'; }
+})();
+</script></body></html>
